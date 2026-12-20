@@ -11,6 +11,10 @@
     {
       "pattern": "oldtownswalks.com/*",
       "zone_name": "oldtownswalks.com"
+    },
+    {
+      "pattern": "www.oldtownswalks.com",
+      "custom_domain": true
     }
   ],
   "assets": {

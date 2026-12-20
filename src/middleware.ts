@@ -22,11 +22,19 @@ const TTL_NOT_FOUND_SECONDS = 60 * 60; // 1 hour
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request } = context;
 
+  const url = new URL(request.url);
+
+  // www is served by the same Worker; send it to the canonical apex domain.
+  if (url.hostname === 'www.oldtownswalks.com') {
+    return Response.redirect(
+      `https://oldtownswalks.com${url.pathname}${url.search}`,
+      301
+    );
+  }
+
   if (request.method !== 'GET') {
     return next();
   }
-
-  const url = new URL(request.url);
 
   if (!CACHEABLE_PATH.test(url.pathname)) {
     return next();

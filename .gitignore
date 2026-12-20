@@ -24,3 +24,7 @@ pnpm-debug.log*
 .idea/
 .env
 .indexnow-state.json
+
+# local backups and one-off recovery files (moved out of the source tree)
+_archive/
+.wrangler/
