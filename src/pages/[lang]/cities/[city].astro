@@ -728,6 +728,43 @@ const categoryCount = categories.length;
 
 const videoCount = cityVideos.length;
 
+// Large pages exceeded the Worker's resource limit (error 1102), so the video
+// list is paginated server-side. Category filters are server-side too.
+const PAGE_SIZE = 48;
+const requestedCategory = Astro.url.searchParams.get('category') || 'All';
+const activeCategory = categories.some((item) => item.name === requestedCategory)
+  ? requestedCategory
+  : 'All';
+const filteredVideos =
+  activeCategory === 'All' ? cityVideos : categoryMap.get(activeCategory) || [];
+const totalPages = Math.max(1, Math.ceil(filteredVideos.length / PAGE_SIZE));
+const currentPage = Math.min(
+  totalPages,
+  Math.max(1, parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1)
+);
+const pageVideos = filteredVideos.slice(
+  (currentPage - 1) * PAGE_SIZE,
+  currentPage * PAGE_SIZE
+);
+const pageHref = (page: number) => {
+  const query = new URLSearchParams();
+  if (activeCategory !== 'All') query.set('category', activeCategory);
+  if (page > 1) query.set('page', String(page));
+  const text = query.toString();
+  return `/${currentLang}/cities/${city}${text ? '?' + text : ''}#videos`;
+};
+const pageNumbers: number[] = [];
+for (
+  let page = Math.max(1, currentPage - 3);
+  page <= Math.min(totalPages, currentPage + 3);
+  page += 1
+) {
+  pageNumbers.push(page);
+}
+if (currentPage > 1 || activeCategory !== 'All') {
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, follow');
+}
+
 const citySummary =
 
   summaryTemplates[currentLang]?.(
@@ -790,11 +827,11 @@ const itemListSchema = {
 
   '@type': 'ItemList',
 
-  itemListElement: cityVideos.map((video, index) => ({
+  itemListElement: pageVideos.map((video, index) => ({
 
     '@type': 'ListItem',
 
-    position: index + 1,
+    position: (currentPage - 1) * PAGE_SIZE + index + 1,
 
     url: new URL(
 
@@ -1149,7 +1186,7 @@ const pageSchema = {
 
                 type="button"
 
-                class="category-card"
+                class={`category-card${activeCategory === category.name ? ' is-active' : ''}`}
 
                 data-category-target={category.name}
 
@@ -1177,7 +1214,7 @@ const pageSchema = {
 
       )}
 
-      <section class="videos-section">
+      <section class="videos-section" id="videos">
 
         <div class="section-title-row">
 
@@ -1215,7 +1252,7 @@ const pageSchema = {
 
         <div class="video-grid">
 
-          {cityVideos.map((video) => (
+          {pageVideos.map((video) => (
 
             <article
 
@@ -1307,6 +1344,29 @@ const pageSchema = {
 
         </div>
 
+      {totalPages > 1 && (
+          <nav
+            class="pagination"
+            aria-label="Pagination"
+            style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:32px 0 8px"
+          >
+            {currentPage > 1 && (
+              <a href={pageHref(currentPage - 1)} rel="prev" style="padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none">←</a>
+            )}
+            {pageNumbers.map((page) => (
+              <a
+                href={pageHref(page)}
+                aria-current={page === currentPage ? 'page' : undefined}
+                style={page === currentPage
+                  ? 'padding:8px 14px;border-radius:8px;background:#ffd54a;color:#111;font-weight:700;text-decoration:none'
+                  : 'padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none'}
+              >{page}</a>
+            ))}
+            {currentPage < totalPages && (
+              <a href={pageHref(currentPage + 1)} rel="next" style="padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none">→</a>
+            )}
+          </nav>
+        )}
       </section>
 
       {countryName && countryUrl && (
@@ -1348,57 +1408,17 @@ const pageSchema = {
   />
 
   <script is:inline>
-
-    const buttons = document.querySelectorAll('[data-category-target]');
-
-    const cards = document.querySelectorAll('[data-video-card]');
-
-    buttons.forEach((button) => {
-
+    document.querySelectorAll('[data-category-target]').forEach((button) => {
       button.addEventListener('click', () => {
-
         const target = button.getAttribute('data-category-target');
-
-        buttons.forEach((item) => {
-
-          item.classList.remove('is-active');
-
-        });
-
-        button.classList.add('is-active');
-
-        cards.forEach((card) => {
-
-          const category = card.getAttribute('data-category');
-
-          const shouldShow =
-
-            target === 'All' ||
-
-            category === target;
-
-          card.classList.toggle('is-hidden', !shouldShow);
-
-        });
-
-        const videosSection = document.querySelector('.videos-section');
-
-        if (videosSection) {
-
-          videosSection.scrollIntoView({
-
-            behavior: 'smooth',
-
-            block: 'start'
-
-          });
-
-        }
-
+        const url = new URL(window.location.href);
+        url.searchParams.delete('page');
+        if (target === 'All') url.searchParams.delete('category');
+        else url.searchParams.set('category', target);
+        url.hash = 'videos';
+        window.location.href = url.toString();
       });
-
     });
-
   </script>
 
 </BaseLayout>
