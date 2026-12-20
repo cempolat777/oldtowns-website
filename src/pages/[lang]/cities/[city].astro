@@ -5,6 +5,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { languages, defaultLang } from '../../../i18n/ui';
 
 import { env } from 'cloudflare:workers';
+import { getArchivedVideos } from '../../../lib/archivedVideos';
 import videosData from '../../../data/videos.json';
 
 import {
@@ -94,25 +95,7 @@ if (activeCityVideos.length === 0) {
     throw new Error('D1 binding oldtowns_db is not available.');
   }
 
-  const allRows = await db
-    .prepare(`
-      SELECT raw_json, active
-      FROM videos
-      WHERE active = 0
-        AND raw_json IS NOT NULL
-    `)
-    .all() as { results?: VideoRow[] };
-
-  archivedCityVideos = (allRows.results || [])
-    .map((row) => {
-      if (!row.raw_json) return null;
-
-      try {
-        return JSON.parse(row.raw_json) as Video;
-      } catch {
-        return null;
-      }
-    })
+  archivedCityVideos = (await getArchivedVideos(db))
     .filter(
       (video): video is Video =>
         video !== null &&

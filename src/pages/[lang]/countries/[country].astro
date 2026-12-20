@@ -5,6 +5,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { languages, defaultLang } from '../../../i18n/ui';
 
 import { env } from 'cloudflare:workers';
+import { getArchivedVideos } from '../../../lib/archivedVideos';
 
 import activeVideos from '../../../data/videos.json';
 
@@ -91,25 +92,7 @@ let archivedCountryVideos: Video[] = [];
 
 if (activeCountryVideos.length === 0 && db) {
   try {
-    const archiveRows = await db
-      .prepare(`
-        SELECT raw_json
-        FROM videos
-        WHERE active = 0
-          AND raw_json IS NOT NULL
-      `)
-      .all() as { results?: VideoRow[] };
-
-    archivedCountryVideos = (archiveRows.results || [])
-      .map((row) => {
-        if (!row.raw_json) return null;
-
-        try {
-          return JSON.parse(row.raw_json) as Video;
-        } catch {
-          return null;
-        }
-      })
+    archivedCountryVideos = (await getArchivedVideos(db))
       .filter(
         (video): video is Video =>
           video !== null &&
