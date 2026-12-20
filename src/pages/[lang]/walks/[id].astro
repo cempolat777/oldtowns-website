@@ -354,12 +354,18 @@ const relatedVideos: Video[] = [];
   add((item) => (item.category || getResolvedVideoCategory(item)) === resolvedCategory);
 }
 
+const mapLat = Number(video.geo?.latitude);
+const mapLon = Number(video.geo?.longitude);
+const hasMapPoint = Number.isFinite(mapLat) && Number.isFinite(mapLon) && !(mapLat === 0 && mapLon === 0);
 const stayPlace = [video.city, video.country].filter(Boolean).join(', ');
 const stayCategory = String(resolvedCategory || '').toLowerCase();
 const showStayCard = isVideoAvailable && !!video.city && nearbyHotels.length === 0 && !/documentar|drone|aerial/.test(stayCategory);
 const stayUrl = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(stayPlace)}`;
 
 const labels: Record<string, Record<string, string>> = {
+  exploreCity: {
+    en: 'Explore all walks in {city}', tr: "{city} şehrindeki tüm yürüyüşleri keşfet", de: 'Alle Spaziergänge in {city} entdecken', es: 'Explora todos los paseos en {city}', it: 'Esplora tutte le passeggiate a {city}', fr: 'Découvrir toutes les balades à {city}', pt: 'Explore todos os passeios em {city}', nl: 'Ontdek alle wandelingen in {city}', pl: 'Odkryj wszystkie spacery: {city}', sv: 'Utforska alla promenader i {city}', ru: 'Все прогулки: {city}', ja: '{city}のすべてのウォークを見る', ko: '{city}의 모든 워킹 투어 보기', zh: '探索{city}的所有步行视频', hi: '{city} के सभी वॉक देखें', id: 'Jelajahi semua jalan kaki di {city}', vi: 'Khám phá mọi chuyến đi bộ ở {city}', ar: 'استكشف كل الجولات في {city}'
+  },
   findStays: {
     en: 'Find a place to stay near {place}', tr: '{place} yakınında konaklama bul', de: 'Unterkunft in der Nähe von {place} finden', es: 'Encuentra alojamiento cerca de {place}', it: 'Trova alloggio vicino a {place}', fr: 'Trouver un hébergement près de {place}', pt: 'Encontre hospedagem perto de {place}', nl: 'Vind een verblijf bij {place}', pl: 'Znajdź nocleg w pobliżu: {place}', sv: 'Hitta boende nära {place}', ru: 'Найти жильё рядом: {place}', ja: '{place}周辺の宿泊先を探す', ko: '{place} 근처 숙소 찾기', zh: '查找{place}附近的住宿', hi: '{place} के पास ठहरने की जगह खोजें', id: 'Cari penginapan dekat {place}', vi: 'Tìm chỗ ở gần {place}', ar: 'ابحث عن إقامة بالقرب من {place}'
   },
@@ -3518,6 +3524,23 @@ image={shareImage}
 
         </div>
 
+        {isVideoAvailable && (hasMapPoint || (video.city && cityUrl)) && (
+          <section class="place-card">
+            {hasMapPoint && (
+              <iframe
+                class="place-map"
+                title={stayPlace || 'Map'}
+                loading="lazy"
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=${(mapLon - 0.008).toFixed(5)}%2C${(mapLat - 0.005).toFixed(5)}%2C${(mapLon + 0.008).toFixed(5)}%2C${(mapLat + 0.005).toFixed(5)}&layer=mapnik&marker=${mapLat.toFixed(5)}%2C${mapLon.toFixed(5)}`}
+              ></iframe>
+            )}
+            {video.city && cityUrl && (
+              <a class="place-link" href={cityUrl}>
+                {label('exploreCity').replace('{city}', video.city)} <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </section>
+        )}
         <section class="description-card">
 
           <h2>{label('about')}</h2>
@@ -4548,6 +4571,10 @@ image={shareImage}
 
   }
 
+  .place-card { margin-top: 16px; border: 1px solid #292929; border-radius: 14px; overflow: hidden; background: #0f0f0f; }
+  .place-map { display: block; width: 100%; height: 260px; border: 0; }
+  .place-link { display: block; padding: 14px 18px; color: #f5b400; font-weight: 700; text-decoration: none; }
+  .place-link:hover { background: #181818; }
   .stay-cta {
     display: inline-block;
     margin-top: 10px;

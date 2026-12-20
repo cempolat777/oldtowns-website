@@ -11,7 +11,7 @@ import { defineMiddleware } from 'astro:middleware';
  * Bump CACHE_VERSION after a deploy that changes page content and must show
  * immediately; otherwise entries expire on their own.
  */
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 
 const CACHEABLE_PATH =
   /^\/[a-z]{2}\/(?:walks\/[^/]+|cities\/[^/]+|countries\/[^/]+|hotels)$/;
