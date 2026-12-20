@@ -863,59 +863,6 @@ const clientLabels = {
             </span>
           </div>
         </div>
-        <aside class="destination-panel">
-          <div class="panel-heading">
-            <div>
-              <span class="section-kicker">
-                {label('explore')}
-              </span>
-              <h2>{label('destinations')}</h2>
-            </div>
-            <span
-              id="visibleDestinationCount"
-              class="destination-count"
-            >
-              {mapPoints.length}
-            </span>
-          </div>
-          <div
-            id="destinationList"
-            class="destination-list"
-          >
-            {mapPoints.map((point) => (
-              <a
-                href={point.cityUrl}
-                class="destination-card"
-                data-destination-card
-                data-city={point.city.toLowerCase()}
-                data-country={point.country.toLowerCase()}
-              >
-                <div class="destination-thumb" data-mobile-video-preview={point.videoId}>
-                  {point.thumbnail ? (
-                    <img
-                      src={point.thumbnail}
-                      alt={point.city}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div class="destination-placeholder">
-                      {point.city.slice(0, 1)}
-                    </div>
-                  )}
-                </div>
-                <div class="destination-info">
-                  <h3>{point.city}</h3>
-                  {point.country && (
-                    <p>{point.country}</p>
-                  )}
-                  <span>
-                    {point.videoCount} {label('videos')}
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </aside>
       </section>
       <section class="country-browser-section">
         <div class="section-heading">
@@ -1421,7 +1368,7 @@ const clientLabels = {
         rgba(215, 182, 117, 0.06),
         transparent 28%
       ),
-      #0b0f17;
+      #0f0f0f;
     color: #f1f5f9;
   }
   .map-shell {
@@ -1462,7 +1409,7 @@ const clientLabels = {
   .eyebrow,
   .section-kicker {
     display: block;
-    color: #d7b675;
+    color: #f5b400;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.14em;
@@ -1489,7 +1436,7 @@ const clientLabels = {
   .stat {
     min-width: 105px;
     padding: 12px 14px;
-    background: #0f151e;
+    background: #0f0f0f;
     border: 1px solid #26313d;
     border-radius: 10px;
   }
@@ -1510,7 +1457,7 @@ const clientLabels = {
   .intro-card {
     margin-top: 16px;
     padding: 18px 20px;
-    background: #111821;
+    background: #121212;
     border: 1px solid #222c38;
     border-radius: 12px;
   }
@@ -1532,7 +1479,7 @@ const clientLabels = {
   .map-panel,
   .destination-panel {
     overflow: hidden;
-    background: rgba(10, 17, 26, 0.96);
+    background: rgba(15, 15, 15, 0.96);
     border: 1px solid rgba(83, 116, 146, 0.34);
     border-radius: 18px;
     box-shadow:
@@ -1543,7 +1490,7 @@ const clientLabels = {
     display: flex;
     gap: 10px;
     padding: 12px;
-    background: #121922;
+    background: #121212;
     border-bottom: 1px solid #232d39;
   }
   .search-box {
@@ -1553,7 +1500,7 @@ const clientLabels = {
     gap: 9px;
     min-width: 0;
     padding: 0 12px;
-    background: #0e141c;
+    background: #0f0f0f;
     border: 1px solid #283340;
     border-radius: 9px;
   }
@@ -1581,7 +1528,7 @@ const clientLabels = {
     border: 1px solid #283340;
     border-radius: 9px;
     outline: 0;
-    background: #0e141c;
+    background: #0f0f0f;
     color: #dce3eb;
     font: inherit;
     font-size: 12px;
@@ -1592,16 +1539,16 @@ const clientLabels = {
     background:
       radial-gradient(
         circle at 50% 0%,
-        #12314a 0%,
-        #07111c 48%,
-        #050a10 100%
+        #1a1a1a 0%,
+        #0f0f0f 48%,
+        #0f0f0f 100%
       );
   }
   .leaflet-container {
     font-family:
       'Plus Jakarta Sans',
       sans-serif;
-    background: #06101a;
+    background: #0f0f0f;
   }
   .leaflet-tile-pane {
     filter:
@@ -1689,7 +1636,7 @@ const clientLabels = {
     height: 12px;
     border: 2px solid #ffffff;
     border-radius: 50%;
-    background: #d7b675;
+    background: #f5b400;
     box-shadow:
       0 0 0 6px rgba(215, 182, 117, 0.16),
       0 0 20px rgba(215, 182, 117, 0.82);
@@ -1702,7 +1649,7 @@ const clientLabels = {
     padding: 3px 6px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
-    background: rgba(6, 13, 21, 0.92);
+    background: rgba(15, 15, 15, 0.92);
     color: #ffffff;
     font-size: 9px;
     font-weight: 900;
@@ -1721,7 +1668,7 @@ const clientLabels = {
     }
   }
   .leaflet-control-zoom a {
-    background: #111821 !important;
+    background: #121212 !important;
     color: #dfe6ee !important;
     border-color: #2c3744 !important;
   }
@@ -1735,11 +1682,11 @@ const clientLabels = {
     color: #8995a4 !important;
   }
   .leaflet-control-attribution a {
-    color: #d7b675 !important;
+    color: #f5b400 !important;
   }
   .leaflet-popup-content-wrapper,
   .leaflet-popup-tip {
-    background: #111821;
+    background: #121212;
     color: #e8edf3;
   }
   .leaflet-popup-content-wrapper {
@@ -1763,7 +1710,7 @@ const clientLabels = {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    background: #1a222c;
+    background: #1a1a1a;
   }
   .map-popup-body {
     padding: 12px;
@@ -1776,7 +1723,7 @@ const clientLabels = {
   .map-popup-country {
     display: inline-block;
     margin-top: 4px;
-    color: #d7b675 !important;
+    color: #f5b400 !important;
     font-size: 11px;
     font-weight: 700;
   }
@@ -1791,7 +1738,7 @@ const clientLabels = {
     margin-top: 10px;
     padding: 8px 10px;
     border-radius: 7px;
-    background: #d7b675;
+    background: #f5b400;
     color: #11161d !important;
     font-size: 11px;
     font-weight: 800;
@@ -1805,7 +1752,7 @@ const clientLabels = {
     min-height: 44px;
     padding: 9px 13px;
     color: #738091;
-    background: #111821;
+    background: #121212;
     border-top: 1px solid #232d39;
     font-size: 10px;
   }
@@ -1821,7 +1768,7 @@ const clientLabels = {
     justify-content: space-between;
     gap: 18px;
     padding: 14px 15px;
-    background: #121922;
+    background: #121212;
     border-bottom: 1px solid #232d39;
   }
   .panel-heading h2,
@@ -1837,8 +1784,8 @@ const clientLabels = {
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    background: #1c2530;
-    color: #d7b675;
+    background: #222222;
+    color: #f5b400;
     font-size: 11px;
     font-weight: 800;
   }
@@ -1851,7 +1798,7 @@ const clientLabels = {
     width: 6px;
   }
   .destination-list::-webkit-scrollbar-thumb {
-    background: #35404d;
+    background: #2c2c2c;
     border-radius: 10px;
   }
   .destination-card {
@@ -1865,7 +1812,7 @@ const clientLabels = {
     transition: background 0.18s ease;
   }
   .destination-card:hover {
-    background: #19212b;
+    background: #1a1a1a;
   }
   .destination-card.is-hidden {
     display: none;
@@ -1876,7 +1823,7 @@ const clientLabels = {
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: 8px;
-    background: #1a222c;
+    background: #1a1a1a;
   }
   .destination-thumb img {
     width: 100%;
@@ -1890,7 +1837,7 @@ const clientLabels = {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #d7b675;
+    color: #f5b400;
     font-size: 22px;
     font-weight: 800;
   }
@@ -1917,7 +1864,7 @@ const clientLabels = {
   .destination-info span {
     display: block;
     margin-top: 5px;
-    color: #d7b675;
+    color: #f5b400;
     font-size: 9px;
     font-weight: 800;
   }
@@ -1931,14 +1878,14 @@ const clientLabels = {
     overflow: hidden;
     border: 1px solid #242f3b;
     border-radius: 14px;
-    background: #10161e;
+    background: #121212;
   }
   .country-nav-list {
     max-height: 560px;
     overflow-y: auto;
     padding: 8px;
     border-right: 1px solid #242f3b;
-    background: #0f151d;
+    background: #0f0f0f;
   }
   .country-nav-trigger {
     display: grid;
@@ -1954,7 +1901,7 @@ const clientLabels = {
   .country-nav-trigger:hover,
   .country-nav-trigger:focus-visible,
   .country-nav-trigger.is-active {
-    background: #19212b;
+    background: #1a1a1a;
     color: #ffffff;
     outline: none;
   }
@@ -1970,7 +1917,7 @@ const clientLabels = {
     text-overflow: ellipsis;
   }
   .country-nav-count {
-    color: #d7b675;
+    color: #f5b400;
     font-size: 10px;
     font-weight: 800;
   }
@@ -2018,7 +1965,7 @@ const clientLabels = {
   }
   .country-nav-panel-heading > a {
     flex: 0 0 auto;
-    color: #d7b675;
+    color: #f5b400;
     font-size: 10px;
     font-weight: 800;
   }
@@ -2037,12 +1984,12 @@ const clientLabels = {
     padding: 11px 12px;
     border: 1px solid #26313d;
     border-radius: 9px;
-    background: #121922;
+    background: #121212;
     transition: border-color 0.16s ease, background 0.16s ease;
   }
   .country-city-link:hover {
     border-color: rgba(215, 182, 117, 0.42);
-    background: #17202a;
+    background: #181818;
   }
   .country-city-link span {
     overflow: hidden;
@@ -2054,7 +2001,7 @@ const clientLabels = {
   }
   .country-city-link strong {
     flex: 0 0 auto;
-    color: #d7b675;
+    color: #f5b400;
     font-size: 9px;
     font-weight: 800;
   }
@@ -2074,7 +2021,7 @@ const clientLabels = {
     min-width: 0;
     border: 1px solid #242f3b;
     border-radius: 12px;
-    background: #121922;
+    background: #121212;
     transition:
       border-color 0.2s ease,
       transform 0.2s ease,
@@ -2084,14 +2031,14 @@ const clientLabels = {
     transform: translateY(-2px);
     border-color:
       rgba(215, 182, 117, 0.42);
-    background: #17202a;
+    background: #181818;
   }
   .country-thumb {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 7;
     overflow: hidden;
-    background: #1a222c;
+    background: #1a1a1a;
   }
   .country-thumb img {
     width: 100%;
@@ -2128,7 +2075,7 @@ const clientLabels = {
   .country-info span {
     display: block;
     margin-top: 5px;
-    color: #d7b675;
+    color: #f5b400;
     font-size: 10px;
     font-weight: 800;
   }
@@ -2150,7 +2097,7 @@ const clientLabels = {
     min-width: 0;
     border: 1px solid #242f3b;
     border-radius: 12px;
-    background: #121922;
+    background: #121212;
     transition:
       border-color 0.2s ease,
       transform 0.2s ease,
@@ -2160,14 +2107,14 @@ const clientLabels = {
     transform: translateY(-2px);
     border-color:
       rgba(215, 182, 117, 0.42);
-    background: #17202a;
+    background: #181818;
   }
   .city-thumb {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 7;
     overflow: hidden;
-    background: #1a222c;
+    background: #1a1a1a;
   }
   .city-thumb img {
     width: 100%;
@@ -2202,7 +2149,7 @@ const clientLabels = {
   .city-video-count {
     display: block;
     margin-top: 5px;
-    color: #d7b675;
+    color: #f5b400;
     font-size: 10px;
     font-weight: 800;
   }
@@ -2278,20 +2225,15 @@ const clientLabels = {
 </style>
 
 <style is:global>
-@media (min-width: 1101px) {
-
-  .map-page { padding: 64px 20px 60px !important; background: #0f0f0f !important; }
-  .map-shell { max-width: none !important; width: 100% !important; }
-  .map-hero, .intro-card, .map-panel, .destination-panel, .country-browser-section { background: #0f0f0f !important; border-color: #292929 !important; }
-  .map-layout { gap: 18px !important; }
-  .panel-heading, .map-footer { background: #111111 !important; border-color: #292929 !important; }
-  .destination-list, .country-browser, .country-nav-list, .country-city-panels { background: #0f0f0f !important; }
-  .destination-card { background: #111111 !important; border-color: #292929 !important; }
-  .destination-card:hover { background: #222222 !important; }
-  .destination-thumb, .destination-placeholder { background: #181818 !important; }
-  .panel-heading .section-kicker, .destination-count, .section-kicker { color: #f5b400 !important; }
-  .destination-info h3 { color: #f1f1f1 !important; }
-  .destination-info p, .map-footer { color: #aaaaaa !important; }
-
-}
+  body:has(.map-page) { background: #0f0f0f !important; }
+  .map-page { background: #0f0f0f !important; }
+  .map-hero, .intro-card, .map-panel, .country-browser-section { background: #0f0f0f !important; border-color: #292929 !important; }
+  .map-layout { display: block !important; margin-top: 18px; }
+  .map-footer, .panel-heading { background: #111111 !important; border-color: #292929 !important; }
+  .country-browser, .country-nav-list, .country-city-panels { background: #0f0f0f !important; }
+  .section-kicker, .eyebrow { color: #f5b400 !important; }
+  @media (min-width: 1101px) {
+    .map-page { padding: 64px 20px 60px !important; }
+    .map-shell { max-width: none !important; width: 100% !important; }
+  }
 </style>

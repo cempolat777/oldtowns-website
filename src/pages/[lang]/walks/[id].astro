@@ -336,19 +336,36 @@ const countryUrl = video.country
 
 
 const relatedVideos: Video[] = [];
-
-for (const item of activeVideos as Video[]) {
-  if (relatedVideos.length >= 30) break;
-  if (item.id === video.id) continue;
-
-  const itemCategory = item.category || getResolvedVideoCategory(item);
-
-  if (itemCategory === resolvedCategory) {
-    relatedVideos.push(item);
-  }
+{
+  const norm = (v?: string) => String(v || '').trim().toLowerCase();
+  const vCity = norm(video.city);
+  const vCountry = norm(video.country);
+  const seen = new Set<string>([video.id]);
+  const add = (pred: (item: Video) => boolean) => {
+    for (const item of activeVideos as Video[]) {
+      if (relatedVideos.length >= 30) return;
+      if (seen.has(item.id) || !pred(item)) continue;
+      seen.add(item.id);
+      relatedVideos.push(item);
+    }
+  };
+  if (vCity) add((item) => norm(item.city) === vCity);
+  if (vCountry) add((item) => norm(item.country) === vCountry);
+  add((item) => (item.category || getResolvedVideoCategory(item)) === resolvedCategory);
 }
 
+const stayPlace = [video.city, video.country].filter(Boolean).join(', ');
+const stayCategory = String(resolvedCategory || '').toLowerCase();
+const showStayCard = isVideoAvailable && !!video.city && nearbyHotels.length === 0 && !/documentar|drone|aerial/.test(stayCategory);
+const stayUrl = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(stayPlace)}`;
+
 const labels: Record<string, Record<string, string>> = {
+  findStays: {
+    en: 'Find a place to stay near {place}', tr: '{place} yakınında konaklama bul', de: 'Unterkunft in der Nähe von {place} finden', es: 'Encuentra alojamiento cerca de {place}', it: 'Trova alloggio vicino a {place}', fr: 'Trouver un hébergement près de {place}', pt: 'Encontre hospedagem perto de {place}', nl: 'Vind een verblijf bij {place}', pl: 'Znajdź nocleg w pobliżu: {place}', sv: 'Hitta boende nära {place}', ru: 'Найти жильё рядом: {place}', ja: '{place}周辺の宿泊先を探す', ko: '{place} 근처 숙소 찾기', zh: '查找{place}附近的住宿', hi: '{place} के पास ठहरने की जगह खोजें', id: 'Cari penginapan dekat {place}', vi: 'Tìm chỗ ở gần {place}', ar: 'ابحث عن إقامة بالقرب من {place}'
+  },
+  findStaysCta: {
+    en: 'Search stays', tr: 'Konaklamaları ara', de: 'Unterkünfte suchen', es: 'Buscar alojamientos', it: 'Cerca alloggi', fr: 'Chercher des hébergements', pt: 'Buscar hospedagens', nl: 'Verblijven zoeken', pl: 'Szukaj noclegów', sv: 'Sök boende', ru: 'Искать жильё', ja: '宿泊先を検索', ko: '숙소 검색', zh: '搜索住宿', hi: 'ठहरने की जगह खोजें', id: 'Cari penginapan', vi: 'Tìm chỗ ở', ar: 'ابحث عن إقامة'
+  },
 
   back: {
 
@@ -3306,13 +3323,24 @@ image={shareImage}
 
         
 
-        <section
-
-          class="ad-module"
-
-          aria-label="Advertisement"
-
-        ></section>
+                {showStayCard && (
+          <section class="side-module hotel-module stay-module">
+            <div class="module-icon">⌂</div>
+            <div class="hotel-module-content">
+              <div class="hotel-module-heading">
+                <h2>{label('findStays').replace('{place}', stayPlace)}</h2>
+              </div>
+              <a
+                class="stay-cta"
+                href={stayUrl}
+                target="_blank"
+                rel="nofollow sponsored noopener"
+              >
+                {label('findStaysCta')} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+        )}
 
       </aside>
 
@@ -4520,6 +4548,16 @@ image={shareImage}
 
   }
 
+  .stay-cta {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #f5b400;
+    color: #0f0f0f;
+    font-weight: 700;
+    text-decoration: none;
+  }
   .ad-module {
 
     min-height: 220px;

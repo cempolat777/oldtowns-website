@@ -5530,7 +5530,7 @@ const clientLabels = {
 
 
 
-    color: #d7b675;
+    color: #f5b400;
 
 
 
@@ -5598,7 +5598,7 @@ const clientLabels = {
 
 
 
-    color: #d7b675;
+    color: #f5b400;
 
 
 
@@ -5670,7 +5670,7 @@ const clientLabels = {
 
 
 
-    border: 1px solid #26313d;
+    border: 1px solid #292929;
 
 
 
@@ -5790,7 +5790,7 @@ const clientLabels = {
 
 
 
-    border: 1px solid #232d39;
+    border: 1px solid #292929;
 
 
 
@@ -5822,7 +5822,7 @@ const clientLabels = {
 
 
 
-    border-bottom: 1px solid #232d39;
+    border-bottom: 1px solid #292929;
 
 
 
@@ -5858,11 +5858,11 @@ const clientLabels = {
 
 
 
-    background: #0e141c;
+    background: #0f0f0f;
 
 
 
-    border: 1px solid #283340;
+    border: 1px solid #292929;
 
 
 
@@ -5958,7 +5958,7 @@ const clientLabels = {
 
 
 
-    border: 1px solid #283340;
+    border: 1px solid #292929;
 
 
 
@@ -5970,7 +5970,7 @@ const clientLabels = {
 
 
 
-    background: #0e141c;
+    background: #0f0f0f;
 
 
 
@@ -6014,7 +6014,7 @@ const clientLabels = {
 
 
 
-    background: #111820;
+    background: #121212;
 
 
 
@@ -6038,7 +6038,7 @@ const clientLabels = {
 
 
 
-    background: #111820;
+    background: #121212;
 
 
 
@@ -6130,7 +6130,7 @@ const clientLabels = {
 
 
 
-      rgba(8, 13, 20, 0.72);
+      rgba(15, 15, 15, 0.72);
 
 
 
@@ -6186,7 +6186,7 @@ const clientLabels = {
 
 
 
-    color: #d7b675;
+    color: #f5b400;
 
 
 
@@ -6218,7 +6218,7 @@ const clientLabels = {
 
 
 
-    border-top: 1px solid #232d39;
+    border-top: 1px solid #292929;
 
 
 
@@ -6278,7 +6278,7 @@ const clientLabels = {
 
 
 
-    border-bottom: 1px solid #232d39;
+    border-bottom: 1px solid #292929;
 
 
 
@@ -6342,7 +6342,7 @@ const clientLabels = {
 
 
 
-    color: #d7b675;
+    color: #f5b400;
 
 
 
@@ -6606,7 +6606,7 @@ const clientLabels = {
 
 
 
-    color: #d7b675;
+    color: #f5b400;
 
 
 
@@ -6702,7 +6702,7 @@ const clientLabels = {
 
 
 
-    color: #f2c45f;
+    color: #f5b400;
 
 
 
@@ -6830,7 +6830,7 @@ const clientLabels = {
 
 
 
-    color: #f2c45f;
+    color: #f5b400;
 
 
 
@@ -6862,7 +6862,7 @@ const clientLabels = {
 
 
 
-    background: #111821 !important;
+    background: #121212 !important;
 
 
 
@@ -6922,7 +6922,7 @@ const clientLabels = {
 
 
 
-    color: #d7b675 !important;
+    color: #f5b400 !important;
 
 
 
@@ -6938,7 +6938,7 @@ const clientLabels = {
 
 
 
-    background: #111821;
+    background: #121212;
 
 
 
@@ -7030,7 +7030,7 @@ const clientLabels = {
 
 
 
-    color: #d7b675;
+    color: #f5b400;
 
 
 
@@ -7178,7 +7178,7 @@ const clientLabels = {
 
 
 
-    border-top: 1px solid #26313d;
+    border-top: 1px solid #292929;
 
 
 
@@ -7421,21 +7421,22 @@ const clientLabels = {
 
 </style>
 <style is:global>
-@media (min-width: 1101px) {
-
+  body:has(.airport-page) { background: #0f0f0f !important; }
   .airport-page { background: #0f0f0f !important; color: #f1f1f1 !important; }
-  .airport-hero, .map-panel, .destination-panel { background: #0f0f0f !important; border-color: #292929 !important; }
-  .airport-shell { max-width: none !important; width: 100% !important; }
-  .airport-hero { background-image: none !important; }
+  .airport-hero, .map-panel, .destination-panel { background: #0f0f0f !important; background-image: none !important; border-color: #292929 !important; }
+  .map-layout { display: block !important; margin-top: 18px; }
+  .destination-panel { margin-top: 18px; }
   .panel-heading, .map-footer { background: #111111 !important; border-color: #292929 !important; }
   .destination-list { background: #0f0f0f !important; }
   .destination-card { background: #111111 !important; border-color: #292929 !important; }
   .destination-card:hover { background: #222222 !important; }
   .destination-thumb { background: #181818 !important; }
-  .section-kicker, .destination-count { color: #f5b400 !important; }
+  .section-kicker, .destination-count, .eyebrow { color: #f5b400 !important; }
   .map-toolbar, .search-box, #airportCountryFilter { background: #181818 !important; border-color: #292929 !important; }
   .destination-info h3 { color: #f1f1f1 !important; }
   .destination-info p, .map-footer { color: #aaaaaa !important; }
-
-}
+  @media (min-width: 1101px) {
+    .airport-page { padding: 64px 20px 60px !important; }
+    .airport-shell { max-width: none !important; width: 100% !important; }
+  }
 </style>
