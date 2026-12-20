@@ -1,0 +1,56 @@
+---
+import { getVideoCardTitle } from '../lib/videoSeo';
+
+interface Props {
+  video: any;
+  lang: string;
+  priority?: boolean;
+}
+
+const { video, lang, priority = false } = Astro.props;
+const title = getVideoCardTitle(video, lang);
+const hidden =
+  String(video?.category || '').trim().toLowerCase() === 'documentaries';
+---
+<div class="video-card-wrapper" style={hidden ? 'display:none' : undefined}>
+  <div
+    class="video-card"
+    data-category={video.category || 'Walking Tours'}
+    data-city={video.city || ''}
+  >
+    <a
+      href={`/${lang}/walks/${video.id}`}
+      class="thumbnail-wrapper"
+      data-video-id={video.id}
+      aria-label={title}
+    >
+      <img
+        src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+        alt={title}
+        class="video-poster"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+      />
+    </a>
+    <div class="video-details">
+      <div class="video-info">
+        <h3 class="video-title">
+          <a href={`/${lang}/walks/${video.id}`} class="video-title-link">
+            {title}
+          </a>
+        </h3>
+        <div class="channel-name">
+          <span>{video.channel}</span>
+          <span class="material-symbols-outlined verified-icon">
+            check_circle
+          </span>
+        </div>
+        <div class="video-stats">
+          <span class="badge-tag">
+            {video.badge}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

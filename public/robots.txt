@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /*/home-cards/
 
 Sitemap: https://oldtownswalks.com/sitemap-index.xml

@@ -3,6 +3,8 @@ import LanguagePicker from './LanguagePicker.astro';
 import MobileNavigation from './MobileNavigation.astro';
 import MobileInstallPrompt from './MobileInstallPrompt.astro';
 import PullToRefresh from './PullToRefresh.astro';
+import HomeCard from './HomeCard.astro';
+import { getHomeFeed, getHomeChunkCount, HOME_FIRST_BATCH } from '../lib/homeFeed';
 import { ui } from '../i18n/ui';
 import { getPageSeo, getVideoCardTitle, getVideoSchema } from '../lib/videoSeo';
 // Dışarıdan gelecek verileri (props) tanımlıyoruz
@@ -72,98 +74,14 @@ const categories = [
   { id: 'Nature Trails', label: t['cat.natureTrails'] || 'Nature Trails' },
   { id: 'Documentaries', label: t['cat.documentaries'] || (lang === 'tr' ? 'Belgeseller' : 'Documentaries') }
 ];
-const POPULAR_CITIES_INITIAL = [
-  'Tokyo', 'London', 'Paris', 'New York', 'Istanbul', 'Rome', 'Bangkok',
-  'Barcelona', 'Amsterdam', 'Berlin', 'Vienna', 'Prague', 'Madrid',
-  'Lisbon', 'Dubai', 'Singapore', 'Seoul', 'Kyoto', 'Osaka', 'Venice',
-  'Florence'
-];
-// Deterministic (seeded) PRNG: aynı seed her zaman aynı sayı dizisini üretir.
-// Böylece sıralama rastgele GÖRÜNÜR ama tekrar üretilebilir/stabildir.
-function createSeededRandom(seed: number) {
-  let s = seed >>> 0;
-  return function () {
-    s |= 0;
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function hashStringToSeed(str: string) {
-  let hash = 0;
-  for (let i = 0; i < str.length; i += 1) {
-    hash = (hash << 5) - hash + str.charCodeAt(i);
-    hash |= 0;
-  }
-  return hash;
-}
-// Seed günün tarihine (UTC, YYYY-MM-DD) bağlı: aynı gün içindeki HER istek
-// aynı sırayı üretir (flicker yok), ertesi gün sıra otomatik olarak değişir.
-const dailySeed = hashStringToSeed(new Date().toISOString().slice(0, 10));
-const seededRandom = createSeededRandom(dailySeed);
-function shuffleInitialVideos(items: Array<any>) {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(seededRandom() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-function buildInitialMixedOrder(items: Array<any>) {
-  const popular: Array<any> = [];
-  const other: Array<any> = [];
-  for (const video of items) {
-    const city = String(video?.city || '').trim().toLowerCase();
-    const isPopular = POPULAR_CITIES_INITIAL.some(
-      (popularCity) => popularCity.toLowerCase() === city
-    );
-    (isPopular ? popular : other).push(video);
-  }
-  const popularPool = shuffleInitialVideos(popular);
-  const otherPool = shuffleInitialVideos(other);
-  const result: Array<any> = [];
-  const recentCities: string[] = [];
-  function takeBest(pool: Array<any>) {
-    if (!pool.length) return null;
-    let index = pool.findIndex((video) => {
-      const city = String(video?.city || '').trim().toLowerCase();
-      return !city || !recentCities.includes(city);
-    });
-    if (index < 0) index = 0;
-    return pool.splice(index, 1)[0];
-  }
-  while (popularPool.length || otherPool.length) {
-    const preferPopular =
-      popularPool.length > 0 &&
-      (otherPool.length === 0 || seededRandom() < 0.6);
-    let video = preferPopular
-      ? takeBest(popularPool)
-      : takeBest(otherPool);
-    if (!video) {
-      video = takeBest(popularPool) || takeBest(otherPool);
-    }
-    if (!video) break;
-    result.push(video);
-    const city = String(video?.city || '').trim().toLowerCase();
-    if (city) {
-      recentCities.push(city);
-      if (recentCities.length > 3) {
-        recentCities.shift();
-      }
-    }
-  }
-  return result;
-}
-const homepageVideos = videos.filter((video) => String(video?.category || '').trim().toLowerCase() !== 'documentaries');
-const initialVideos = buildInitialMixedOrder(homepageVideos);
-const categoryVideos = [
-  ...initialVideos,
-  ...videos.filter((video) => String(video?.category || '').trim().toLowerCase() === 'documentaries')
-];
+// Only the first batch is rendered here; the rest is loaded in chunks from
+// /<lang>/home-cards/<n> (see src/lib/homeFeed.ts).
+const homeFeed = getHomeFeed(videos);
+const firstBatch = homeFeed.slice(0, HOME_FIRST_BATCH);
+const chunkCount = getHomeChunkCount(homeFeed.length);
 const videoSchema = {
   "@context": "https://schema.org",
-  "@graph": initialVideos.map((video) => getVideoSchema(video, lang))
+  "@graph": firstBatch.slice(0, 24).map((video) => getVideoSchema(video, lang))
 };
 ---
 <!DOCTYPE html>
@@ -1202,57 +1120,17 @@ const videoSchema = {
         </div>
         <!-- VIDEO GRID CONTAINER -->
         <div class="scrollable-grid-container">
-          <div class="video-grid" style="opacity:0" data-js-shuffle-pending>
-            {categoryVideos.map((video, index) => (
+          <div class="video-grid" style="opacity:0" data-js-shuffle-pending data-lang={lang} data-chunk-count={chunkCount}>
+            {firstBatch.map((video, index) => (
               <>
-                <div class="video-card-wrapper" style={String(video?.category || '').trim().toLowerCase() === 'documentaries' ? 'display:none' : undefined}>
-                  <div
-                    class="video-card"
-                    data-category={video.category || 'Walking Tours'}
-                    data-city={video.city || ''}
-                  >
-                  <a
-                    href={`/${lang}/walks/${video.id}`}
-                    class="thumbnail-wrapper"
-                    data-video-id={video.id}
-                    aria-label={getVideoCardTitle(video, lang)}
-                  >
-                    <img
-                      src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
-                      alt={getVideoCardTitle(video, lang)}
-                      class="video-poster"
-                      loading={index < 6 ? 'eager' : 'lazy'}
-                      fetchpriority={index < 6 ? 'high' : 'auto'}
-                    />
-                  </a>
-                  <div class="video-details">
-                    <div class="video-info">
-                      <h3 class="video-title">
-                        <a href={`/${lang}/walks/${video.id}`} class="video-title-link">
-                          {getVideoCardTitle(video, lang)}
-                        </a>
-                      </h3>
-                      <div class="channel-name">
-                        <span>{video.channel}</span>
-                        <span class="material-symbols-outlined verified-icon">
-                          check_circle
-                        </span>
-                      </div>
-                      <div class="video-stats">
-                        <span class="badge-tag">
-                          {video.badge}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  </div>
-                </div>
-                {(index < initialVideos.length && (index + 1) % 5 === 0) && (
+                <HomeCard video={video} lang={lang} priority={index < 6} />
+                {(index + 1) % 5 === 0 && (
                   <div class="ad-card-slot" aria-hidden="true"></div>
                 )}
               </>
             ))}
           </div>
+          <div data-load-sentinel aria-hidden="true" style="height:1px"></div>
           <noscript>
             <style>.video-grid[data-js-shuffle-pending] { opacity: 1 !important; }</style>
           </noscript>
@@ -1320,7 +1198,6 @@ const videoSchema = {
     <script is:inline>
       function setupFilters() {
         const chips = document.querySelectorAll('.chip');
-        const videoCards = document.querySelectorAll('.video-card');
         const videoGrid = document.querySelector('.video-grid');
         const emptyState = document.getElementById('emptyState');
         const searchInput = document.getElementById('searchInput');
@@ -1336,7 +1213,7 @@ const videoSchema = {
           searchInput.value = initialSearch;
         }
 
-        if (!chips.length && !videoCards.length) return;
+        if (!chips.length && !document.querySelector('.video-card')) return;
 
         const availableCategories = new Set(
           Array.from(chips).map(
@@ -1364,7 +1241,7 @@ const videoSchema = {
           const searchTerm = searchInput
             ? searchInput.value.toLowerCase().trim()
             : '';
-          videoCards.forEach(card => {
+          document.querySelectorAll('.video-card').forEach(card => {
             const videoCategory =
               card.getAttribute('data-category') || '';
             const titleEl =
@@ -1450,12 +1327,16 @@ const videoSchema = {
             );
 
             filterVideos();
+            ensureFullCatalog();
           });
         });
         if (searchInput) {
           searchInput.addEventListener(
             'input',
-            filterVideos
+            () => {
+              filterVideos();
+              ensureFullCatalog();
+            }
           );
         }
         // Apply the selected category and search state on every page load.
@@ -1465,7 +1346,7 @@ const videoSchema = {
           document.querySelectorAll('.thumbnail-wrapper')
         );
         const previewControllers = new Map();
-        previewWrappers.forEach(wrapper => {
+        const bindPreview = (wrapper) => {
           let previewActive = false;
           let previewFrame = null;
           const startPreview = () => {
@@ -1506,7 +1387,68 @@ const videoSchema = {
           wrapper.addEventListener('focus', () => { if (keyboardPreviewEnabled()) startPreview(); });
           wrapper.addEventListener('blur', () => { if (keyboardPreviewEnabled()) stopPreview(); });
           previewControllers.set(wrapper, { startPreview, stopPreview });
-        });
+        };
+        previewWrappers.forEach(bindPreview);
+
+        // The page ships only the first batch of cards. The rest arrives in
+        // chunks: while scrolling, or all at once when a category or search
+        // needs the full catalogue.
+        const chunkGrid = document.querySelector('.video-grid');
+        const chunkLang = chunkGrid ? chunkGrid.getAttribute('data-lang') : null;
+        const totalChunks = chunkGrid ? Number(chunkGrid.getAttribute('data-chunk-count') || 0) : 0;
+        const chunkSentinel = document.querySelector('[data-load-sentinel]');
+        let nextChunk = 1;
+        let chunkLoading = null;
+
+        function loadNextChunk() {
+          if (nextChunk > totalChunks || !chunkGrid || !chunkLang) return Promise.resolve(false);
+          if (chunkLoading) return chunkLoading;
+          const number = nextChunk;
+          chunkLoading = fetch('/' + chunkLang + '/home-cards/' + number)
+            .then(function (response) {
+              if (!response.ok) throw new Error('chunk ' + number + ' failed');
+              return response.text();
+            })
+            .then(function (html) {
+              const template = document.createElement('template');
+              template.innerHTML = html;
+              template.content.querySelectorAll('.video-card-wrapper').forEach(function (wrapper) {
+                chunkGrid.appendChild(wrapper);
+                const thumb = wrapper.querySelector('.thumbnail-wrapper');
+                if (thumb) bindPreview(thumb);
+              });
+              nextChunk = number + 1;
+              filterVideos();
+              return true;
+            })
+            .catch(function () { return false; })
+            .then(function (loaded) { chunkLoading = null; return loaded; });
+          return chunkLoading;
+        }
+
+        function loadAllChunks() {
+          return loadNextChunk().then(function (more) { return more ? loadAllChunks() : undefined; });
+        }
+
+        function ensureFullCatalog() {
+          const searching = searchInput instanceof HTMLInputElement && searchInput.value.trim() !== '';
+          if ((currentCategory === 'All' && !searching) || nextChunk > totalChunks) return;
+          loadAllChunks();
+        }
+
+        if (chunkSentinel && totalChunks > 0 && 'IntersectionObserver' in window) {
+          const chunkObserver = new IntersectionObserver(function (entries) {
+            if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+            loadNextChunk().then(function () {
+              chunkObserver.unobserve(chunkSentinel);
+              if (nextChunk <= totalChunks) chunkObserver.observe(chunkSentinel);
+              else chunkObserver.disconnect();
+            });
+          }, { rootMargin: '1500px 0px' });
+          chunkObserver.observe(chunkSentinel);
+        }
+
+        ensureFullCatalog();
 
         // Mobile uses the actual scrolling area, not the window's intersection events.
         // Sample the visible thumbnail under the center of the content area without

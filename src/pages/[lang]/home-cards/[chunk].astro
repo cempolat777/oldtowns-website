@@ -1,0 +1,26 @@
+---
+// Static HTML fragment with the next chunk of homepage cards.
+// Fetched by the homepage script; never linked or indexed (see robots.txt).
+import HomeCard from '../../../components/HomeCard.astro';
+import videos from '../../../data/videos.json';
+import { languages, defaultLang } from '../../../i18n/ui';
+import { getHomeFeed, getHomeChunk, getHomeChunkCount } from '../../../lib/homeFeed';
+
+export function getStaticPaths() {
+  const chunkCount = getHomeChunkCount(getHomeFeed(videos as any[]).length);
+  const paths: Array<{ params: { lang: string; chunk: string } }> = [];
+
+  for (const lang of Object.keys(languages)) {
+    for (let chunk = 1; chunk <= chunkCount; chunk += 1) {
+      paths.push({ params: { lang, chunk: String(chunk) } });
+    }
+  }
+
+  return paths;
+}
+
+const { lang, chunk } = Astro.params;
+const currentLang = lang && lang in languages ? lang : defaultLang;
+const items = getHomeChunk(getHomeFeed(videos as any[]), Number(chunk));
+---
+{items.map((video) => <HomeCard video={video} lang={currentLang} />)}
